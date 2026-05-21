@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+
+# Editor / local state
+*.swp
+*~
+
+# Claude local settings
+**/.claude/settings.local.json
+
+# fish generated / machine-specific state
+fish/fish_variables
+fish/fishd.*
+fish/.cache/
+
+# nvim runtime data
+nvim/lazy-lock.json.bak
