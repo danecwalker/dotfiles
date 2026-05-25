@@ -1,7 +1,0 @@
-require("config.globals")
-require("config.options")
-require("plugins")
-require("config.keymaps")
-require("config.autocmds")
-require("config.lsp")
-require("plugins.mason_lspconfig")
