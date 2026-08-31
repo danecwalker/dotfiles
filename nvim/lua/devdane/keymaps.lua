@@ -46,3 +46,8 @@ map("t", "<Esc>", [[<C-\><C-n>]], { desc = "Terminal: leave insert" })
 map("n", "[d", function() vim.diagnostic.jump({ count = -1 }) end, { desc = "Prev diagnostic" })
 map("n", "]d", function() vim.diagnostic.jump({ count = 1 }) end, { desc = "Next diagnostic" })
 map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })
+
+-- Build. `:make` uses 'makeprg' (autocmds.lua switches C/C++ projects with a
+-- CMakeLists.txt to `cmake --build build`); errors land in the quickfix.
+map("n", "<leader>mk", "<Cmd>make<CR>", { desc = "Build (:make)" })
+map("n", "<leader>mc", "<Cmd>split term://cmake -S . -B build<CR>", { desc = "CMake: configure build dir" })

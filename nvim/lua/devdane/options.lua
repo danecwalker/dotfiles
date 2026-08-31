@@ -40,6 +40,10 @@ vim.o.expandtab    = true
 vim.o.smartindent  = true
 vim.o.autoindent   = true
 
+-- Neovim's runtime ftplugin/go.vim sets noexpandtab unless this is off.
+-- Must be set before a Go buffer loads.
+vim.g.go_recommended_style = false
+
 -- ---------- Search ----------
 vim.o.ignorecase = true                -- case-insensitive…
 vim.o.smartcase  = true                -- …unless query contains uppercase

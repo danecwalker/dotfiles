@@ -9,9 +9,10 @@ manager required).
 ```
 init.lua                       -- entry point; requires devdane
 lua/devdane/
-├── init.lua                   -- load order: options → keymaps → pack → plugins → lsp
+├── init.lua                   -- load order: options → keymaps/autocmds → pack → plugins → lsp
 ├── options.lua                -- editor options (leader, UI, indent, undo, …)
 ├── keymaps.lua                -- global, non-plugin keymaps
+├── autocmds.lua               -- global autocmds, including external file reloads
 ├── pack.lua                   -- plugin manifest (vim.pack.add)
 ├── lsp.lua                    -- mason + vim.lsp.enable + diagnostics + LspAttach maps
 └── plugins/                   -- one file per plugin, named after the plugin
@@ -25,7 +26,9 @@ lua/devdane/
     ├── fff.lua                -- fast file finder
     ├── conform.lua            -- formatter runner + format-on-save
     ├── blink.lua              -- completion
-    └── fidget.lua             -- LSP progress toasts
+    ├── fidget.lua             -- LSP progress toasts
+    ├── typst.lua              -- typst preview
+    └── dap.lua                -- nvim-dap + codelldb debugging
 ```
 
 ## Plugins
@@ -46,6 +49,34 @@ lua/devdane/
 | conform.nvim          | Formatter runner                   |
 | blink.cmp             | Completion engine                  |
 | fidget.nvim           | LSP progress notifications         |
+| nvim-dap (+ui, virtual-text) | Debugging via codelldb       |
+
+## C / C++
+
+Toolchain lives in Mason (`:Mason`): `clangd` (shadows Apple's `/usr/bin/clangd`
+inside nvim — newer LLVM), `clang-format`, `codelldb` (bundles lldb), and
+`cmakelang` (`cmake-format`). One exception: `cmake-language-server` comes from
+Homebrew (`brew install cmake-language-server`) — Mason's PyPI venv install
+breaks on this machine's python3.11.
+
+- **LSP / completion** — automatic: clangd attaches to `c`/`cpp` buffers,
+  blink.cmp surfaces its completions, inlay hints (parameter names, chain
+  hints) turn on with clangd.
+- **compile_commands.json** — clangd needs it to know your flags. With CMake,
+  add `set(CMAKE_EXPORT_COMPILE_COMMANDS ON)` to your `CMakeLists.txt`
+  (or configure with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`), then symlink it to
+  the project root if clangd doesn't pick it up from `build/`:
+  `ln -s build/compile_commands.json .`. For plain Makefiles, generate one with
+  [Bear](https://github.com/rizsotto/Bear): `bear -- make`.
+- **Building** — `<leader>mk` runs `:make` (errors land in the quickfix). In a
+  CMake project this runs `cmake --build build` instead of raw make;
+  `<leader>mc` configures a fresh `build/` dir (`cmake -S . -B build`).
+- **Formatting** — clang-format on save / `<leader>lf`. Per-project style via a
+  `.clang-format` file; CMakeLists.txt gets `cmake-format`.
+- **Debugging** — `<leader>db` toggles a breakpoint, `<F5>` launches (prompts
+  for the executable; point it at e.g. `build/myapp`). The UI opens
+  automatically (scopes, breakpoints, watch, REPL — `~` inside it to evaluate).
+  codelldb also covers rust, so those configs are included.
 
 ## Keybindings
 
