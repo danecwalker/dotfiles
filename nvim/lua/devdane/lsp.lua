@@ -18,6 +18,9 @@ vim.lsp.enable({
   "html",
   "jsonls",
   "bashls",
+  "gopls",
+  "clangd", -- C/C++ (Mason clangd shadows /usr/bin/clangd; newer LLVM)
+  "cmake",  -- CMakeLists.txt completion/diagnostics
 })
 
 -- Diagnostics: prefer virtual text inline, with rounded float for details.
@@ -39,14 +42,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc })
     end
 
-    map("gd", vim.lsp.buf.definition,      "LSP: definition")
-    map("gD", vim.lsp.buf.declaration,     "LSP: declaration")
-    map("gr", vim.lsp.buf.references,      "LSP: references")
-    map("gi", vim.lsp.buf.implementation,  "LSP: implementation")
+    map("gd", vim.lsp.buf.definition, "LSP: definition")
+    map("gD", vim.lsp.buf.declaration, "LSP: declaration")
+    map("gr", vim.lsp.buf.references, "LSP: references")
+    map("gi", vim.lsp.buf.implementation, "LSP: implementation")
     map("gy", vim.lsp.buf.type_definition, "LSP: type definition")
-    map("K",  vim.lsp.buf.hover,           "LSP: hover")
-    map("<leader>rn", vim.lsp.buf.rename,      "LSP: rename")
+    map("K", vim.lsp.buf.hover, "LSP: hover")
+    map("<leader>rn", vim.lsp.buf.rename, "LSP: rename")
     map("<leader>ca", vim.lsp.buf.code_action, "LSP: code action")
-    map("<leader>lf", function() vim.lsp.buf.format({ async = true }) end, "LSP: format buffer")
+    -- Formatting is owned by conform.lua (<leader>lf); its lsp_format =
+    -- "fallback" already routes to the LSP when no conform formatter exists.
+
+    -- clangd inlay hints (parameter names, type/chained-call hints).
+    if args.data and args.data.client_id then
+      local client = vim.lsp.get_client_by_id(args.data.client_id)
+      if client and client.name == "clangd" and client:supports_method("textDocument/inlayHint") then
+        vim.lsp.inlay_hint.enable(true, { bufnr = buf })
+      end
+    end
   end,
 })

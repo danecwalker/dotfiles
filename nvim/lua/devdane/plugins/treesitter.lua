@@ -1,4 +1,4 @@
--- Treesitter for syntax highlighting / indent / folds.
+-- Treesitter for syntax highlighting.
 -- Install/update parsers with `:TSInstall <lang>` or `:TSUpdate`.
 require("nvim-treesitter").setup()
 
@@ -7,9 +7,9 @@ require("nvim-treesitter").setup()
 vim.api.nvim_create_autocmd("FileType", {
   pattern = {
     "lua", "rust", "python", "typescript", "typescriptreact",
-    "javascript", "javascriptreact", "tsx", "jsx",
+    "javascript", "javascriptreact",
     "html", "css", "json", "yaml", "toml", "markdown",
-    "bash", "sh", "fish", "go", "c", "cpp",
+    "bash", "sh", "fish", "go", "c", "cpp", "make", "cmake",
   },
   callback = function() pcall(vim.treesitter.start) end,
 })

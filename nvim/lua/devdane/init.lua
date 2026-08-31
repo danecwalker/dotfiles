@@ -4,6 +4,7 @@
 --   3. lsp last so plugin capabilities (blink.cmp) are available
 require("devdane.options")
 require("devdane.keymaps")
+require("devdane.autocmds")
 require("devdane.pack")
 
 require("devdane.plugins.moonfly")
@@ -16,7 +17,9 @@ require("devdane.plugins.trouble")
 require("devdane.plugins.fff")
 require("devdane.plugins.conform")
 require("devdane.plugins.blink")
+require("devdane.plugins.neocodeium")
 require("devdane.plugins.fidget")
 require("devdane.plugins.typst")
+require("devdane.plugins.dap")
 
 require("devdane.lsp")
