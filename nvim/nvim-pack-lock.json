@@ -76,6 +76,10 @@
       "rev": "0fcc83805ad11cf714a949c98c605ed717e0b83e",
       "src": "https://github.com/stevearc/oil.nvim"
     },
+    "pear.nvim": {
+      "rev": "3eb2cea2610bd989ef025667e9e776dfd2093770",
+      "src": "https://github.com/danecwalker/pear.nvim"
+    },
     "trouble.nvim": {
       "rev": "bd67efe408d4816e25e8491cc5ad4088e708a69a",
       "src": "https://github.com/folke/trouble.nvim"

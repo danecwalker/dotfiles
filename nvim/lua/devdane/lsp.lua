@@ -6,12 +6,45 @@ require("mason").setup({
   ui = { border = "rounded" },
 })
 
+vim.lsp.config("rust_analyzer", {
+  settings = {
+    ["rust-analyzer"] = {
+      check = {
+        command = "clippy",
+        -- Workspace `deny` lints would fail upstream crates and stop cargo
+        -- before dependents get checked; downgrade to warnings in-editor.
+        -- CI still enforces `deny`.
+        extraArgs = { "--cap-lints", "warn" },
+      },
+    },
+  },
+})
+
+-- Advertise blink.cmp's completion capabilities (snippets, resolve, etc.) to all servers.
+vim.lsp.config("*", {
+  capabilities = require("blink.cmp").get_lsp_capabilities(),
+})
+
+vim.lsp.config("clangd", {
+  cmd = {
+    "clangd",
+    "--background-index",
+    "--clang-tidy",
+    "--completion-style=detailed",
+    "--header-insertion=iwyu",
+    "--function-arg-placeholders=0",
+    "--all-scopes-completion",
+    "--pch-storage=memory",
+    "-j=4",
+  },
+})
+
 -- Servers to enable. Install with `:Mason` if missing.
 vim.lsp.enable({
   "lua_ls",
   "ts_ls",
   "rust_analyzer",
-  "pyright",
+  "basedpyright",
   "ruff",
   "tailwindcss",
   "cssls",
@@ -19,8 +52,9 @@ vim.lsp.enable({
   "jsonls",
   "bashls",
   "gopls",
-  "clangd", -- C/C++ (Mason clangd shadows /usr/bin/clangd; newer LLVM)
-  "cmake",  -- CMakeLists.txt completion/diagnostics
+  "clangd",      -- C/C++ (Mason clangd shadows /usr/bin/clangd; newer LLVM)
+  "cmake",       -- CMakeLists.txt completion/diagnostics
+  "systemd_lsp", -- .service/.timer unit files
 })
 
 -- Diagnostics: prefer virtual text inline, with rounded float for details.
@@ -61,4 +95,20 @@ vim.api.nvim_create_autocmd("LspAttach", {
       end
     end
   end,
+})
+
+-- Neovim only detects systemd units under systemd dirs; map the extensions
+-- so unit files anywhere get the `systemd` filetype (syntax + systemd_lsp).
+vim.filetype.add({
+  extension = {
+    service = "systemd",
+    timer = "systemd",
+    socket = "systemd",
+    mount = "systemd",
+    automount = "systemd",
+    path = "systemd",
+    target = "systemd",
+    slice = "systemd",
+    scope = "systemd",
+  },
 })

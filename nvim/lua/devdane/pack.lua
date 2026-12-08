@@ -40,12 +40,13 @@ vim.pack.add({
   { src = "https://github.com/j-hui/fidget.nvim" },           -- LSP progress notifications
   { src = "https://github.com/chomosuke/typst-preview.nvim" },
 
-  { src = "https://github.com/MunifTanjim/nui.nvim" },        -- UI lib (hardtime dependency)
-  { src = "https://github.com/m4xshen/hardtime.nvim" },       -- blocks key-mashing; trains motions
+  { src = "https://github.com/MunifTanjim/nui.nvim" },  -- UI lib (hardtime dependency)
+  { src = "https://github.com/m4xshen/hardtime.nvim" }, -- blocks key-mashing; trains motions
 
   -- Debugging (nvim-dap is the client, codelldb the adapter for C/C++)
-  { src = "https://github.com/mfussenegger/nvim-dap" },         -- debug adapter protocol client
-  { src = "https://github.com/rcarriga/nvim-dap-ui" },          -- debug UI (scopes/watch/repl)
-  { src = "https://github.com/nvim-neotest/nvim-nio" },         -- async lib required by dap-ui
+  { src = "https://github.com/mfussenegger/nvim-dap" },           -- debug adapter protocol client
+  { src = "https://github.com/rcarriga/nvim-dap-ui" },            -- debug UI (scopes/watch/repl)
+  { src = "https://github.com/nvim-neotest/nvim-nio" },           -- async lib required by dap-ui
   { src = "https://github.com/theHamsta/nvim-dap-virtual-text" }, -- inline variable values
+  { src = "https://github.com/danecwalker/pear.nvim" },
 })
