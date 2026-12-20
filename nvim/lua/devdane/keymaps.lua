@@ -23,8 +23,10 @@ map("n", "N", "Nzzzv")
 map("v", "<", "<gv")
 map("v", ">", ">gv")
 
--- System clipboard yank.
+-- System clipboard yank / paste.
 map({ "n", "v", "x" }, "<leader>y", '"+y', { desc = "Yank to system clipboard" })
+map({ "n", "v", "x" }, "<leader>p", '"+p', { desc = "Paste from system clipboard" })
+map("n", "<leader>P", '"+P', { desc = "Paste before from system clipboard" })
 
 -- Edit / reload config quickly.
 map("n", "<leader>v", "<Cmd>edit $MYVIMRC<CR>", { desc = "Edit init.lua" })

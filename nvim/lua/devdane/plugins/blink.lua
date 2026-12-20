@@ -3,29 +3,38 @@
 require("blink.cmp").setup({
   keymap = {
     preset = "super-tab",
-    -- <Tab> priority: accept blink menu item -> accept AI ghost text ->
-    -- forward snippet -> native Tab. Returning true from the function
-    -- consumes the key so fallback doesn't also run.
-    ["<Tab>"] = {
-      "select_and_accept",
-      function()
-        local ok, neocodeium = pcall(require, "neocodeium")
-        if ok and neocodeium.visible() then
-          neocodeium.accept()
-          return true
-        end
-      end,
-      "snippet_forward",
-      "fallback",
-    },
   },
   appearance = { nerd_font_variant = "mono" },
   sources = {
-    default = { "lsp", "path", "snippets", "buffer" },
+    default = { "lazydev", "lsp", "path", "snippets", "buffer" },
+    providers = {
+      lazydev = {
+        name = "LazyDev",
+        module = "lazydev.integrations.blink",
+        score_offset = 100,
+      },
+    },
   },
   completion = {
-    documentation = { auto_show = true, auto_show_delay_ms = 200 },
+    menu = {
+      border = "rounded",
+      winblend = 0,
+    },
+    documentation = {
+      auto_show = true,
+      auto_show_delay_ms = 200,
+      window = {
+        border = "rounded",
+        winblend = 0,
+      },
+    },
   },
-  signature = { enabled = true }, -- show fn signature popup while typing args
+  signature = {
+    enabled = true, -- show fn signature popup while typing args
+    window = {
+      border = "rounded",
+      winblend = 0,
+    },
+  },
   cmdline = { enabled = true },   -- ':' command completion, same super-tab keys
 })

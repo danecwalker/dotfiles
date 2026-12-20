@@ -1,26 +1,8 @@
--- Formatter runner. `format_on_save` runs the first available formatter for
--- the buffer's filetype. Install formatters via Mason (e.g. `:MasonInstall
--- stylua prettier`).
+-- Formatter runner. Formatters per filetype come from lua/devdane/langs.lua.
+-- `format_on_save` runs the first available formatter, falling back to LSP
+-- (e.g. `zls` / `zig fmt`). Install formatters via `:Mason`.
 require("conform").setup({
-  formatters_by_ft = {
-    lua             = { "stylua" },
-    python          = { "ruff_format" },
-    rust            = { "rustfmt" },
-    javascript      = { "prettierd", "prettier", stop_after_first = true },
-    typescript      = { "prettierd", "prettier", stop_after_first = true },
-    typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-    javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-    json            = { "prettierd", "prettier", stop_after_first = true },
-    yaml            = { "prettierd", "prettier", stop_after_first = true },
-    markdown        = { "prettierd", "prettier", stop_after_first = true },
-    css             = { "prettierd", "prettier", stop_after_first = true },
-    html            = { "prettierd", "prettier", stop_after_first = true },
-    sh              = { "shfmt" },
-    go              = { "gofmt", "expand_tabs" },
-    c               = { "clang-format" },
-    cpp             = { "clang-format" },
-    cmake           = { "cmake_format" },
-  },
+  formatters_by_ft = require("devdane.langs").formatters_by_ft(),
   formatters = {
     -- gofmt always emits tabs; expand them to match expandtab / 2-space indent.
     expand_tabs = {
@@ -31,7 +13,7 @@ require("conform").setup({
   },
   format_on_save = {
     timeout_ms = 1000,
-    lsp_format = "fallback", -- use LSP formatter if no conform formatter configured
+    lsp_format = "fallback",
   },
 })
 

@@ -1,27 +1,22 @@
--- LSP wiring. Uses Mason to install servers and nvim 0.11+ `vim.lsp.enable`
--- to activate them. Per-server config (root_markers, settings, …) lives in
--- `lsp/<server>.lua` on the runtimepath if you need to override defaults.
+-- LSP wiring. Servers and per-server overrides come from lua/devdane/langs.lua;
+-- base definitions come from nvim-lspconfig, binaries from `:Mason` (or
+-- Homebrew for version-coupled tools like `zls`).
+local langs = require("devdane.langs")
 
 require("mason").setup({
   ui = { border = "rounded" },
 })
 
--- Servers to enable. Install with `:Mason` if missing.
-vim.lsp.enable({
-  "lua_ls",
-  "ts_ls",
-  "rust_analyzer",
-  "pyright",
-  "ruff",
-  "tailwindcss",
-  "cssls",
-  "html",
-  "jsonls",
-  "bashls",
-  "gopls",
-  "clangd", -- C/C++ (Mason clangd shadows /usr/bin/clangd; newer LLVM)
-  "cmake",  -- CMakeLists.txt completion/diagnostics
+-- Advertise blink.cmp's completion capabilities (snippets, resolve, etc.) to all servers.
+vim.lsp.config("*", {
+  capabilities = require("blink.cmp").get_lsp_capabilities(),
 })
+
+for server, cfg in pairs(langs.lsp_configs()) do
+  vim.lsp.config(server, cfg)
+end
+
+vim.lsp.enable(langs.lsp_servers())
 
 -- Diagnostics: prefer virtual text inline, with rounded float for details.
 vim.diagnostic.config({
@@ -33,32 +28,56 @@ vim.diagnostic.config({
   float = { border = "rounded", source = "if_many" },
 })
 
+local function switch_source_header(buf)
+  local client = vim.lsp.get_clients({ bufnr = buf, name = "clangd" })[1]
+  if not client then
+    vim.notify("clangd not attached", vim.log.levels.WARN)
+    return
+  end
+  client:request("textDocument/switchSourceHeader", {
+    uri = vim.uri_from_bufnr(buf),
+  }, function(err, result)
+    if err then
+      vim.notify(tostring(err.message or err), vim.log.levels.ERROR)
+      return
+    end
+    if not result or result == "" then
+      vim.notify("no corresponding source/header", vim.log.levels.INFO)
+      return
+    end
+    vim.cmd.edit(vim.uri_to_fname(result))
+  end, buf)
+end
+
 -- Buffer-local LSP keymaps; only attached for buffers with an active client.
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("devdane.lsp", { clear = true }),
   callback = function(args)
     local buf = args.buf
-    local map = function(lhs, rhs, desc)
-      vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc })
+    local map = function(mode, lhs, rhs, desc)
+      vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
     end
 
-    map("gd", vim.lsp.buf.definition, "LSP: definition")
-    map("gD", vim.lsp.buf.declaration, "LSP: declaration")
-    map("gr", vim.lsp.buf.references, "LSP: references")
-    map("gi", vim.lsp.buf.implementation, "LSP: implementation")
-    map("gy", vim.lsp.buf.type_definition, "LSP: type definition")
-    map("K", vim.lsp.buf.hover, "LSP: hover")
-    map("<leader>rn", vim.lsp.buf.rename, "LSP: rename")
-    map("<leader>ca", vim.lsp.buf.code_action, "LSP: code action")
+    map("n", "gd", vim.lsp.buf.definition, "LSP: definition")
+    map("n", "gD", vim.lsp.buf.declaration, "LSP: declaration")
+    map("n", "gr", vim.lsp.buf.references, "LSP: references")
+    map("n", "gi", vim.lsp.buf.implementation, "LSP: implementation")
+    map("n", "gy", vim.lsp.buf.type_definition, "LSP: type definition")
+    map("n", "K", vim.lsp.buf.hover, "LSP: hover")
+    map("n", "<leader>rn", vim.lsp.buf.rename, "LSP: rename")
+    map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "LSP: code action")
+    map("n", "<leader>ih", function()
+      vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = buf }), { bufnr = buf })
+    end, "LSP: toggle inlay hints")
     -- Formatting is owned by conform.lua (<leader>lf); its lsp_format =
     -- "fallback" already routes to the LSP when no conform formatter exists.
 
-    -- clangd inlay hints (parameter names, type/chained-call hints).
-    if args.data and args.data.client_id then
-      local client = vim.lsp.get_client_by_id(args.data.client_id)
-      if client and client.name == "clangd" and client:supports_method("textDocument/inlayHint") then
-        vim.lsp.inlay_hint.enable(true, { bufnr = buf })
-      end
+    local client = args.data and args.data.client_id and vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client:supports_method("textDocument/inlayHint") then
+      vim.lsp.inlay_hint.enable(true, { bufnr = buf })
+    end
+    if client and client.name == "clangd" then
+      map("n", "gs", function() switch_source_header(buf) end, "LSP: switch source/header")
     end
   end,
 })
